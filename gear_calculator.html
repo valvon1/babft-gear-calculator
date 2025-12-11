@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gear Calculator</title>
+    <style>
+        body { font-family: Arial; max-width: 400px; margin: 40px auto; }
+        label { display: block; margin-top: 10px; }
+        input { width: 100%; padding: 5px; margin-top: 5px; }
+        button { margin-top: 15px; padding: 10px; width: 100%; }
+        .result { margin-top: 20px; padding: 10px; background: #f2f2f2; }
+    </style>
+</head>
+<body>
+
+<h2>Gear Calculator</h2>
+
+<label>Module:</label>
+<input id="module" type="number" step="0.001">
+
+<label>Diameter:</label>
+<input id="diameter" type="number" step="0.001">
+
+<label>Number of Teeth:</label>
+<input id="teeth" type="number">
+
+<button onclick="calculate()">Calculate</button>
+
+<div class="result" id="results"></div>
+
+<script>
+function roundUp(num, decimals = 3) {
+    if (isNaN(num)) return 0; // prevent blank results
+    const factor = 10 ** decimals;
+    return Math.ceil((num + Number.EPSILON) * factor) / factor;
+}
+
+function calculate() {
+    let m = parseFloat(document.getElementById('module').value);
+    let d = parseFloat(document.getElementById('diameter').value);
+    let z = parseInt(document.getElementById('teeth').value);
+
+    if (isNaN(m) || isNaN(d) || isNaN(z) || z <= 0) {
+        document.getElementById("results").innerHTML = "⚠ Please enter valid numbers.";
+        return;
+    }
+
+    // ------- Calculations -------
+    let innerDiameter = d - 2.4 * m;
+    let circlePiece = innerDiameter * Math.tan(Math.PI / z);
+    let toothHeight = 2.2 * m;
+
+    let tl;
+    if (z >= 4 && z <= 5) tl = 0.6 * m;
+    else if (z >= 6 && z <= 7) tl = 0.7 * m;
+    else if (z >= 8 && z <= 12) tl = 0.8 * m;
+    else if (z >= 13 && z <= 22) tl = 0.9 * m;
+    else if (z >= 23 && z <= 57) tl = 1.0 * m;
+    else if (z >= 58) tl = 1.1 * m;
+    else tl = 0;
+
+    let rotationAngle = 360 / z;
+
+    // ------- Rounding -------
+    innerDiameter = roundUp(innerDiameter);
+    circlePiece = roundUp(circlePiece);
+    toothHeight = roundUp(toothHeight);
+    tl = roundUp(tl);
+    rotationAngle = roundUp(rotationAngle);
+
+    // ------- Display -------
+    document.getElementById("results").innerHTML = `
+        <strong>Results:</strong><br>
+        Inner Diameter: ${innerDiameter}<br>
+        Circle Piece: ${circlePiece}<br>
+        Tooth Height: ${toothHeight}<br>
+        Tooth Length: ${tl}<br>
+        Rotation Angle: ${rotationAngle}°
+    `;
+}
+</script>
+
+</body>
+</html>
